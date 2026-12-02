@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "ZN Runner — Corrida 3D",
+  "short_name": "ZN Runner",
+  "description": "Jogo original de corrida infinita em 3D.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a101b",
+  "theme_color": "#10131d",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
