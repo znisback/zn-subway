@@ -50,6 +50,10 @@ function addBuilding(x,z,w,h,d,color){
  for(let y=1.2;y<h-0.5;y+=1.65) for(let xx=-w/2+.55;xx<w/2-.25;xx+=1.15){
   const win=new THREE.Mesh(new THREE.BoxGeometry(.48,.72,.045),windowMat);win.position.set(xx,y,d/2+.026);g.add(win);
  }
+ // Faixas de concreto, molduras e letreiro dão profundidade à fachada.
+ for(let y=2.1;y<h;y+=3.3){const band=new THREE.Mesh(new THREE.BoxGeometry(w+.08,.075,d+.08),concrete);band.position.y=y;g.add(band);}
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(Math.min(2.2,w*.72),.42,.07),new THREE.MeshStandardMaterial({color:0x172d43,emissive:0x12364b,emissiveIntensity:.55,metalness:.25,roughness:.4}));
+ sign.position.set(0,Math.min(h-.8,3.6),d/2+.07);g.add(sign);
  g.position.set(x,0,z);scene.add(g);scrollingObjects.push({obj:g,loop:144});
 }
 for(let i=0;i<12;i++){const z=-i*12-5;addBuilding(-10-(i%3)*1.2,z,5,9+(i%4)*2,5,[0x566477,0x687789,0x48596c][i%3]);addBuilding(10+(i%2),z-4,5,8+(i%5)*1.8,5,[0x5d6b7d,0x738092,0x4c6071][i%3]);}
@@ -143,6 +147,15 @@ function addTextPatch(parent,text,color="#f7f7f7",y=1.65,z=.235,size=38){
  const m=new THREE.Mesh(new THREE.PlaneGeometry(.48,.24),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
  m.position.set(0,y,z);parent.add(m);return m;
 }
+function addSportMark(parent,x,y,z,w=.22){
+ const c=document.createElement("canvas");c.width=256;c.height=128;const ctx=c.getContext("2d");
+ ctx.clearRect(0,0,256,128);ctx.fillStyle="#f7f7f7";
+ ctx.beginPath();ctx.moveTo(18,84);ctx.quadraticCurveTo(104,72,225,20);
+ ctx.quadraticCurveTo(155,82,48,108);ctx.quadraticCurveTo(86,91,18,84);ctx.fill();
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.5),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+ m.position.set(x,y,z);parent.add(m);return m;
+}
 function makeRunner(id){
  const root=new THREE.Group(),isZN=id==="zn",isGirl=id==="ref1",skin=isGirl?new THREE.MeshStandardMaterial({color:0xf0b27f,roughness:.8}):mats.skin;
  const shirt=isZN?znFabric:(isGirl?mats.white:hoodieFabric);
@@ -166,8 +179,15 @@ function makeRunner(id){
    box(root,.63,.22,.035,mats.dark,0,1.28,.25);
    box(root,.42,.035,.02,mats.black,0,1.16,.275);
    addTextPatch(root,"ZN","#f6f6f6",1.7,.275,42);
-   // repeat ZN markings on front and sleeves
+   // Estampa ZN repetida na malha, mangas, capuz e pernas.
    addTextPatch(root,"ZN","#d8d8d8",1.42,.276,24);
+   for(const side of [-1,1]){
+     const sleeveMark=addTextPatch(root,"ZN","#e8e8e8",1.58,.24,19);
+     sleeveMark.position.x=side*.43;sleeveMark.rotation.y=side*.62;sleeveMark.scale.set(.72,.72,1);
+     const legMark=addTextPatch(root,"ZN","#bfc9d4",.78,.19,17);
+     legMark.position.x=side*.2;legMark.scale.set(.62,.62,1);
+   }
+   addTextPatch(head,"ZN","#eafaff",-.24,.31,20);
    for(const side of [-1,1]){box(root,.055,.42,.04,mats.dark,side*.42,1.45,.02)}
    // simple custom white sports emblem above the chest wordmark
    const emblem=box(root,.22,.025,.012,mat(0xf5f5f5),0,1.86,.285);emblem.rotation.z=-.16;
@@ -184,7 +204,11 @@ function makeRunner(id){
    box(head,.62,.22,.04,mats.white,0,-.13,.29);
    box(root,.76,.09,.42,mats.white,0,1.18,0);
    for(const side of [-1,1]){capsule(root,mats.dark,.12,.32,side*.49,1.25,.02);sphere(root,mats.dark,side*.53,.98,.02,.14,.13,.13)}
-   addTextPatch(root,"", "#222",1.6,.25,20);
+   // Marca esportiva estilizada no capuz e no peito, sem reproduzir o logotipo oficial.
+   addSportMark(head,0,.36,.325,.23);
+   addSportMark(root,0,1.58,.275,.30);
+   const belt=box(root,.62,.075,.045,mat(0x202833),0,1.04,.205);
+   box(root,.12,.09,.055,mat(0xc3a45d),0,1.04,.24);
  }
  // pelvis and articulated limbs
  box(root,.56,.25,.36,pants,0,.98,0);
